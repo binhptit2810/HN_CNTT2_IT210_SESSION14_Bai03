@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flash Sale API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 760px;
+            margin: 24px auto;
+            padding: 0 12px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .hint {
+            color: #555;
+            margin-bottom: 16px;
+        }
+
+        form {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 16px;
+            display: grid;
+            gap: 12px;
+        }
+
+        label {
+            display: grid;
+            gap: 6px;
+            font-weight: 600;
+        }
+
+        input {
+            padding: 8px;
+            border: 1px solid #cfcfcf;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 140px;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 16px;
+        }
+
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 12px;
+            border-radius: 8px;
+            overflow: auto;
+        }
+
+        .ok {
+            color: #15803d;
+            font-weight: 700;
+        }
+
+        .fail {
+            color: #b91c1c;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+<h1>Flash Sale Purchase Tester</h1>
+<p class="hint">Use this page to call <code>POST /api/flash-sale/purchase</code> and print JSON output.</p>
+
+<form id="purchaseForm">
+    <label>
+        Product ID
+        <input type="number" id="productId" min="1" value="1" required />
+    </label>
+
+    <label>
+        Customer Name
+        <input type="text" id="customerName" value="test-user" required />
+    </label>
+
+    <label>
+        Quantity
+        <input type="number" id="quantity" min="1" value="1" required />
+    </label>
+
+    <button type="submit" id="submitBtn">Buy Now</button>
+</form>
+
+<div class="result">
+    <div id="status"></div>
+    <pre id="output">No request yet.</pre>
+</div>
+
+<script>
+    const form = document.getElementById('purchaseForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const output = document.getElementById('output');
+    const statusText = document.getElementById('status');
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const payload = {
+            productId: Number(document.getElementById('productId').value),
+            customerName: document.getElementById('customerName').value.trim(),
+            quantity: Number(document.getElementById('quantity').value)
+        };
+
+        submitBtn.disabled = true;
+        statusText.className = '';
+        statusText.textContent = 'Sending request...';
+        output.textContent = JSON.stringify(payload, null, 2);
+
+        try {
+            const response = await fetch('/api/flash-sale/purchase', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                statusText.className = 'ok';
+                statusText.textContent = 'SUCCESS';
+            } else {
+                statusText.className = 'fail';
+                statusText.textContent = 'ERROR (HTTP ' + response.status + ')';
+            }
+
+            output.textContent = JSON.stringify(data, null, 2);
+        } catch (error) {
+            statusText.className = 'fail';
+            statusText.textContent = 'ERROR (network/runtime)';
+            output.textContent = JSON.stringify({ message: error.message }, null, 2);
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>
+
